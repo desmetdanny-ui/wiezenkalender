@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wiezen Scorebord</title>
+<title>Wiezenkalender — Danny, Luc, Lode & Herwig</title>
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wiezen">
+<meta name="apple-mobile-web-app-title" content="Wiezenkalender">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#7a1f2b">
+<meta name="theme-color" content="#1f5c3f">
 <style>
   :root{
     --wine:#7a1f2b;
@@ -16,785 +16,317 @@
     --cream:#faf6ee;
     --gold:#c8a24a;
     --ink:#2b2320;
-    --green:#2f7d57;
-    --green-dark:#1f5c3f;
   }
   *{box-sizing:border-box;}
   body{
     margin:0;
-    font-family:'Georgia','Times New Roman',serif;
+    font-family:'Georgia', 'Times New Roman', serif;
     background:var(--cream);
     color:var(--ink);
-    padding:20px 14px 60px;
+    padding:40px 20px;
   }
-  .wrap{max-width:720px;margin:0 auto;}
-  header{text-align:center;margin-bottom:22px;}
-  header .kaart{font-size:26px;letter-spacing:5px;color:var(--wine);}
-  h1{font-size:26px;margin:6px 0 2px;color:var(--wine-dark);letter-spacing:0.5px;}
-  .subtitle{color:#6b5d4f;font-size:13px;margin:0;}
-
-  .linkbar{text-align:center;margin-bottom:14px;}
-  .linkbar a{
-    display:inline-block;color:var(--wine);text-decoration:none;
-    border:1px solid var(--gold);border-radius:20px;padding:7px 16px;
-    font-size:13px;background:#fff;
+  .wrap{max-width:760px;margin:0 auto;}
+  header{
+    text-align:center;
+    margin-bottom:36px;
   }
-  .linkbar a:hover{background:#f7ece7;}
-
-  .sticky-scores{
-    position:sticky;top:0;z-index:100;
-    background:var(--wine-dark);
-    margin:0 -14px 18px;
-    padding:10px 14px;
-    box-shadow:0 2px 10px rgba(0,0,0,0.15);
+  header .kaart{font-size:34px;letter-spacing:6px;color:var(--wine);}
+  h1{
+    font-size:30px;
+    margin:8px 0 4px;
+    color:var(--wine-dark);
+    letter-spacing:0.5px;
   }
-  .sticky-scores .label{
-    font-size:10px;letter-spacing:1px;text-transform:uppercase;
-    color:#e8c9a8;text-align:center;margin-bottom:4px;
+  .subtitle{
+    color:#6b5d4f;
+    font-size:15px;
+    margin:0;
   }
-  .sticky-scores .row{
-    display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+  .info-bar{
+    display:flex;
+    justify-content:center;
+    gap:28px;
+    flex-wrap:wrap;
+    margin:22px 0 34px;
+    font-size:14px;
+    color:var(--wine-dark);
   }
-  .sticky-scores .chip{
-    background:rgba(255,255,255,0.1);border-radius:14px;
-    padding:5px 12px;font-size:13px;color:#fff;white-space:nowrap;
-    display:flex;align-items:center;gap:6px;
+  .info-bar span{
+    background:#fff;
+    border:1px solid var(--gold);
+    padding:6px 14px;
+    border-radius:20px;
   }
-  .sticky-scores .chip.lead{background:var(--gold);color:var(--wine-dark);font-weight:bold;}
-  .sticky-scores .chip .pts{font-weight:bold;}
-
-  .date-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
-  .date-row label{margin:0;white-space:nowrap;}
-  .date-row input{max-width:170px;}
-
-  .tabs{display:flex;gap:8px;margin:18px 0;justify-content:center;flex-wrap:wrap;}
-  .tab-btn{
-    background:#fff;border:1px solid var(--gold);color:var(--wine-dark);
-    padding:8px 16px;border-radius:20px;font-size:14px;cursor:pointer;
-    font-family:inherit;
+  .year-block{margin-bottom:34px;}
+  .year-title{
+    font-size:20px;
+    color:var(--wine);
+    border-bottom:2px solid var(--gold);
+    padding-bottom:6px;
+    margin-bottom:14px;
+    letter-spacing:1px;
   }
-  .tab-btn.active{background:var(--wine);color:#fff;border-color:var(--wine);}
-
-  .card{
-    background:#fff;border-radius:10px;padding:18px;margin-bottom:16px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.07);
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    border-radius:6px;
+    overflow:hidden;
   }
-  .card h2{font-size:17px;color:var(--wine);margin:0 0 12px;border-bottom:2px solid var(--gold);padding-bottom:6px;}
-
-  .players-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px;}
-  .players-row input{
-    width:100%;padding:8px 10px;border:1px solid #ddd0b8;border-radius:6px;
-    font-family:inherit;font-size:14px;background:#fffdf8;color:var(--ink);
+  th{
+    background:var(--wine);
+    color:var(--cream);
+    text-align:left;
+    padding:10px 16px;
+    font-weight:normal;
+    font-size:13px;
+    letter-spacing:1px;
+    text-transform:uppercase;
   }
-
-  .standings{display:grid;gap:8px;}
-  .standing-row{
-    display:flex;justify-content:space-between;align-items:center;
-    background:#fbf5e9;border-radius:8px;padding:10px 14px;
-    border-left:5px solid var(--gold);
+  td{
+    padding:11px 16px;
+    border-bottom:1px solid #eee0cf;
+    font-size:15px;
   }
-  .standing-row.lead{border-left-color:var(--wine);background:#f7ece7;}
-  .standing-row .name{font-weight:bold;font-size:15px;}
-  .standing-row .pts{font-size:18px;color:var(--wine-dark);font-weight:bold;}
-  .standing-row .rank{color:#a08a6a;font-size:12px;margin-right:8px;}
-
-  .btn{
-    display:inline-block;background:var(--wine);color:#fff;border:none;
-    padding:11px 20px;border-radius:24px;font-size:14px;cursor:pointer;
-    font-family:inherit;letter-spacing:0.3px;
+  tr:last-child td{border-bottom:none;}
+  tr:nth-child(even) td{background:#fbf5e9;}
+  .datum{font-weight:bold;color:var(--wine-dark);white-space:nowrap;}
+  .host{
+    display:inline-block;
+    padding:3px 12px;
+    border-radius:14px;
+    font-size:14px;
+    color:#fff;
   }
-  .btn:hover{background:var(--wine-dark);}
-  .btn.secondary{background:#fff;color:var(--wine);border:1px solid var(--wine);}
-  .btn.secondary:hover{background:#f7ece7;}
-  .btn.full{width:100%;text-align:center;}
-  .btn.small{padding:6px 12px;font-size:12px;}
-
-  label{display:block;font-size:13px;color:#6b5d4f;margin:10px 0 4px;}
-  select, input[type=number]{
-    width:100%;padding:9px 10px;border:1px solid #ddd0b8;border-radius:6px;
-    font-family:inherit;font-size:14px;background:#fffdf8;color:var(--ink);
+  .Danny{background:#7a1f2b;}
+  .Luc{background:#4a6b5a;}
+  .Lode{background:#8a6d3b;}
+  .Herwig{background:#3b5b7a;}
+  footer{
+    text-align:center;
+    margin-top:30px;
+    font-size:13px;
+    color:#8a7c6c;
   }
-  .decl-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px;}
-  .decl-chip{
-    padding:9px;border:1px solid #ddd0b8;border-radius:6px;text-align:center;
-    cursor:pointer;font-size:14px;background:#fffdf8;user-select:none;
+  .legend{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:8px;
   }
-  .decl-chip.selected{background:var(--wine);color:#fff;border-color:var(--wine);}
-
-  .rounds-list{margin-top:14px;max-height:220px;overflow-y:auto;}
-  .round-item{
-    display:flex;justify-content:space-between;font-size:13px;
-    padding:8px 4px;border-bottom:1px solid #f0e6d2;
+  .legend span{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
   }
-  .round-item .desc{color:#6b5d4f;}
-  .round-item .deltas{font-weight:bold;color:var(--wine-dark);white-space:nowrap;}
-  .round-item .del{color:#c0392b;cursor:pointer;margin-left:8px;font-size:12px;}
-
-  .history-game{
-    background:#fbf5e9;border-radius:8px;padding:12px 14px;margin-bottom:10px;
-    border:1px solid #eee0cf;
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .datum a{
+    color:var(--wine-dark);
+    text-decoration:none;
+    border-bottom:1px dashed var(--gold);
+    cursor:pointer;
   }
-  .history-game .hdate{font-size:12px;color:#a08a6a;margin-bottom:6px;}
-  .history-game .hrow{display:flex;justify-content:space-between;font-size:14px;padding:2px 0;}
-  .history-game .hrow.first{font-weight:bold;color:var(--wine-dark);}
-
-  .empty-msg{color:#a08a6a;font-size:13px;text-align:center;padding:20px 0;}
-
-  .settings-grid{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;font-size:13px;}
-  .settings-grid input{width:70px;text-align:center;}
-  .settings-note{font-size:11px;color:#a08a6a;margin-top:10px;line-height:1.5;}
-
-  .hidden{display:none;}
-  .btn-row{display:flex;gap:10px;margin-top:14px;}
-
-  /* eigen modal i.p.v. browser confirm()/alert() — werkt wel binnen ingesloten Sites-blokken */
-  .modal-overlay{
-    position:fixed;inset:0;background:rgba(43,35,32,0.55);
-    display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;
+  .datum a:hover{color:var(--wine);}
+  .cal-icon{font-size:12px;margin-right:4px;}
+  .all-btn{
+    display:block;
+    width:fit-content;
+    margin:0 auto 30px;
+    background:var(--wine);
+    color:#fff;
+    text-decoration:none;
+    padding:10px 22px;
+    border-radius:24px;
+    font-size:14px;
+    letter-spacing:0.5px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
   }
-  .modal-box{
-    background:#fff;border-radius:12px;padding:24px 22px;max-width:360px;width:100%;
-    box-shadow:0 8px 30px rgba(0,0,0,0.25);text-align:center;
+  .scorebord-btn{
+    display:block;
+    width:fit-content;
+    margin:0 auto 18px;
+    background:#fff;
+    color:var(--wine);
+    text-decoration:none;
+    padding:9px 20px;
+    border-radius:24px;
+    font-size:13px;
+    border:1px solid var(--gold);
   }
-  .modal-box p{font-size:15px;color:var(--ink);margin:0 0 18px;line-height:1.5;}
-  .modal-box .btn-row{justify-content:center;}
-  .toast{
-    position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
-    background:var(--wine-dark);color:#fff;padding:12px 20px;border-radius:24px;
-    font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,0.25);z-index:1000;
-    max-width:90%;text-align:center;
-  }
+  .scorebord-btn:hover{background:#f7ece7;}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="kaart">♠ ♥ ♦ ♣</div>
-    <h1>Wiezen Scorebord</h1>
-    <p class="subtitle">Officiële puntentelling · Belgisch Kampioenschap Wiezen (IWWA)</p>
+    <h1>Wiezenkalender</h1>
+    <p class="subtitle">Danny · Luc · Lode · Herwig</p>
   </header>
 
-  <div class="linkbar">
-    <a id="linkNaarKalender" href="#" target="_top">🃏 Naar de wiezenkalender</a>
+  <div class="info-bar">
+    <span>📅 Elke laatste dinsdag van de maand</span>
+    <span>🕑 14u00 – 16u00</span>
+    <span>🔁 Start: 28/07/2026</span>
   </div>
 
-  <div class="sticky-scores" id="stickyScores">
-    <div class="label">Tussenstand — huidig spel</div>
-    <div class="row" id="stickyScoresRow"></div>
+  <a id="all-btn" class="all-btn" href="#">📅 Volledige reeks toevoegen aan agenda</a>
+
+  <a id="scorebord-link" class="scorebord-btn" href="#" target="_top">🏆 Naar het scorebord</a>
+
+  <div id="calendar"></div>
+
+  <p style="text-align:center;font-size:13px;color:#8a7c6c;margin-top:-18px;margin-bottom:30px;">
+    Klik op een datum om die ene afspraak toe te voegen, of gebruik de knop hierboven voor alle 30 afspraken ineens.
+    Bij elk spel vind je op het scorebord ook de datum terug waarop er gespeeld werd.
+  </p>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#7a1f2b"></i>Danny</span>
+    <span><i class="dot" style="background:#4a6b5a"></i>Luc</span>
+    <span><i class="dot" style="background:#8a6d3b"></i>Lode</span>
+    <span><i class="dot" style="background:#3b5b7a"></i>Herwig</span>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="spel">Huidig spel</button>
-    <button class="tab-btn" data-tab="klassement">Klassement</button>
-    <button class="tab-btn" data-tab="instellingen">Puntentabel</button>
-  </div>
-
-  <!-- SPEL TAB -->
-  <div id="tab-spel">
-
-    <div class="card">
-      <h2>Spelers &amp; datum</h2>
-      <div class="date-row">
-        <label for="gameDate">Datum van dit spel</label>
-        <input type="date" id="gameDate">
-      </div>
-      <div class="players-row" id="playerInputs"></div>
-    </div>
-
-    <div class="card">
-      <h2>Tussenstand</h2>
-      <div class="standings" id="standings"></div>
-      <div class="btn-row">
-        <button class="btn secondary full" id="btnUndo">Laatste ronde ongedaan maken</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn full" id="btnEindSpel">Spel afsluiten &amp; opslaan in klassement</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Nieuwe ronde</h2>
-
-      <label>Contract</label>
-      <select id="contractType">
-        <option value="vraagMeegaan">Vraag &amp; Meegaan (2 spelers, 8 slagen)</option>
-        <option value="solo">Alleen / Solo (1 speler, 5 slagen)</option>
-        <option value="troel">Troel (2 spelers, 3 azen, dubbele punten)</option>
-        <option value="abondance">Abondance (1 speler)</option>
-        <option value="miserie">Miserie (1 speler, 0 slagen)</option>
-        <option value="miserieTafel">Miserie op tafel (open)</option>
-        <option value="soloslim">Soloslim (1 speler, 13 slagen)</option>
-      </select>
-
-      <div id="abondanceOptions" class="hidden">
-        <label>Aantal slagen</label>
-        <select id="abondanceTricks">
-          <option value="9">9 slagen</option>
-          <option value="10">10 slagen</option>
-          <option value="11">11 slagen</option>
-          <option value="12">12 slagen</option>
-        </select>
-        <label style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-          <input type="checkbox" id="abondanceTroef" style="width:auto;">
-          In troef gespeeld
-        </label>
-      </div>
-
-      <label id="declLabel">Wie speelt/spelen dit contract?</label>
-      <div class="decl-picker" id="declPicker"></div>
-
-      <div id="tricksRow">
-        <label id="tricksLabel">Aantal gehaalde slagen</label>
-        <input type="number" id="tricksInput" min="0" max="13" value="8">
-      </div>
-
-      <div id="fixedResultRow" class="hidden">
-        <label>Resultaat</label>
-        <select id="fixedResult">
-          <option value="gemaakt">Gemaakt</option>
-          <option value="mislukt">Mislukt</option>
-        </select>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn full" id="btnVoegToe">Ronde toevoegen</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Rondes deze partij</h2>
-      <div class="rounds-list" id="roundsList"><div class="empty-msg">Nog geen rondes gespeeld.</div></div>
-    </div>
-  </div>
-
-  <!-- KLASSEMENT TAB -->
-  <div id="tab-klassement" class="hidden">
-    <div class="card">
-      <h2>Totaalklassement (alle partijen)</h2>
-      <div class="standings" id="overallStandings"></div>
-    </div>
-    <div class="card">
-      <h2>Gespeelde partijen</h2>
-      <div id="gamesHistory"><div class="empty-msg">Nog geen partijen afgesloten.</div></div>
-      <div class="btn-row">
-        <button class="btn secondary full" id="btnResetHistory">Klassement wissen</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- INSTELLINGEN TAB -->
-  <div id="tab-instellingen" class="hidden">
-    <div class="card">
-      <h2>Puntentabel aanpassen</h2>
-      <div class="settings-grid" id="settingsGrid"></div>
-      <div class="btn-row">
-        <button class="btn full" id="btnSaveSettings">Opslaan</button>
-        <button class="btn secondary full" id="btnResetSettings">Herstel standaardwaarden</button>
-      </div>
-      <p class="settings-note">
-        De standaardwaarden volgen de officiële IWWA-puntentabel voor Vraag &amp; Meegaan en Alleen/Solo
-        (basispunten bij het net halen van het contract, plus/min punten per over- of onderslag — met een
-        dubbel zo zware straf per onderslag bij mislukking, zoals in het officiële reglement).
-        Voor Abondance, Miserie, Miserie op tafel en Soloslim gelden vaste puntenbedragen; deze verschillen
-        soms licht per regio of club, dus pas ze hier gerust aan aan jullie eigen afspraken.
-      </p>
-    </div>
-  </div>
-
+  <footer>
+    Geen van de data valt op een Belgische feestdag — dus geen alternatieve dinsdagen nodig.<br>
+    Overzicht loopt van juli 2026 tot en met december 2028.
+  </footer>
 </div>
 
-<div id="modalContainer"></div>
-<div id="toastContainer"></div>
-
 <script>
-/* ============ EIGEN MODAL / TOAST (i.p.v. browser confirm()/alert()) ============ */
-function showConfirm(message, onYes){
-  const container = document.getElementById('modalContainer');
-  container.innerHTML = `
-    <div class="modal-overlay">
-      <div class="modal-box">
-        <p>${message}</p>
-        <div class="btn-row">
-          <button class="btn secondary" id="modalCancel">Annuleren</button>
-          <button class="btn" id="modalOk">Ja, doorgaan</button>
-        </div>
-      </div>
-    </div>`;
-  document.getElementById('modalCancel').addEventListener('click', () => { container.innerHTML = ''; });
-  document.getElementById('modalOk').addEventListener('click', () => { container.innerHTML = ''; onYes(); });
-}
-function showToast(message){
-  const container = document.getElementById('toastContainer');
-  container.innerHTML = `<div class="toast">${message}</div>`;
-  setTimeout(() => { container.innerHTML = ''; }, 3200);
-}
+/* Vul hier de gepubliceerde link van jullie scorebord-pagina in: */
+const SCOREBORD_URL = 'https://desmetdanny-ui.github.io/wiezenscorebord/';
+document.getElementById('scorebord-link').href = SCOREBORD_URL;
 
-/* ============ LINK NAAR KALENDER ============ */
-/* Vul hier de gepubliceerde link van jullie wiezenkalender-pagina in: */
-const KALENDER_URL = 'https://desmetdanny-ui.github.io/wiezenkalender/';
-document.getElementById('linkNaarKalender').href = KALENDER_URL;
-
-/* ============ CONFIG & STORAGE ============ */
-const STORAGE_KEY_STATE = 'wiezen_scorebord_state_v1';
-const STORAGE_KEY_HISTORY = 'wiezen_scorebord_geschiedenis_v1';
-const STORAGE_KEY_SETTINGS = 'wiezen_scorebord_instellingen_v1';
-
-const DEFAULT_PLAYERS = ['Danny','Luc','Lode','Herwig'];
-
-const DEFAULT_SETTINGS = {
-  vraagMeegaan: {target:8, base:2, over:1, failBase:4, failPer:2},
-  solo:         {target:5, base:2, over:1, failBase:2, failPer:2},
-  troelMultiplier: 2,
-  abondance9: 5,
-  abondanceTroef9: 7,
-  abondance10: 9,
-  abondance11: 11,
-  abondance12: 13,
-  miserie: 10,
-  miserieTafel: 20,
-  soloslim: 15
-};
-
-const SETTINGS_LABELS = [
-  ['vraagMeegaan.base','Vraag & Meegaan – basispunt bij 8 slagen'],
-  ['vraagMeegaan.over','Vraag & Meegaan – punt per overslag'],
-  ['vraagMeegaan.failBase','Vraag & Meegaan – basisstraf bij mislukking'],
-  ['vraagMeegaan.failPer','Vraag & Meegaan – straf per onderslag'],
-  ['solo.base','Alleen/Solo – basispunt bij 5 slagen'],
-  ['solo.over','Alleen/Solo – punt per overslag'],
-  ['solo.failBase','Alleen/Solo – basisstraf bij mislukking'],
-  ['solo.failPer','Alleen/Solo – straf per onderslag'],
-  ['troelMultiplier','Troel – vermenigvuldiging (t.o.v. Vraag & Meegaan)'],
-  ['abondance9','Abondance 9 slagen'],
-  ['abondanceTroef9','Abondance 9 slagen in troef'],
-  ['abondance10','Abondance 10 slagen'],
-  ['abondance11','Abondance 11 slagen'],
-  ['abondance12','Abondance 12 slagen'],
-  ['miserie','Miserie'],
-  ['miserieTafel','Miserie op tafel (open)'],
-  ['soloslim','Soloslim'],
+const data = [
+ ["28/07/2026","juli","2026","Danny"],
+ ["25/08/2026","augustus","2026","Luc"],
+ ["29/09/2026","september","2026","Lode"],
+ ["27/10/2026","oktober","2026","Herwig"],
+ ["24/11/2026","november","2026","Danny"],
+ ["29/12/2026","december","2026","Luc"],
+ ["26/01/2027","januari","2027","Lode"],
+ ["23/02/2027","februari","2027","Herwig"],
+ ["30/03/2027","maart","2027","Danny"],
+ ["27/04/2027","april","2027","Luc"],
+ ["25/05/2027","mei","2027","Lode"],
+ ["29/06/2027","juni","2027","Herwig"],
+ ["27/07/2027","juli","2027","Danny"],
+ ["31/08/2027","augustus","2027","Luc"],
+ ["28/09/2027","september","2027","Lode"],
+ ["26/10/2027","oktober","2027","Herwig"],
+ ["30/11/2027","november","2027","Danny"],
+ ["28/12/2027","december","2027","Luc"],
+ ["25/01/2028","januari","2028","Lode"],
+ ["29/02/2028","februari","2028","Herwig"],
+ ["28/03/2028","maart","2028","Danny"],
+ ["25/04/2028","april","2028","Luc"],
+ ["30/05/2028","mei","2028","Lode"],
+ ["27/06/2028","juni","2028","Herwig"],
+ ["25/07/2028","juli","2028","Danny"],
+ ["29/08/2028","augustus","2028","Luc"],
+ ["26/09/2028","september","2028","Lode"],
+ ["31/10/2028","oktober","2028","Herwig"],
+ ["28/11/2028","november","2028","Danny"],
+ ["26/12/2028","december","2028","Luc"],
 ];
 
-function loadJSON(key, fallback){
-  try{
-    const raw = localStorage.getItem(key);
-    if(!raw) return fallback;
-    return JSON.parse(raw);
-  }catch(e){ return fallback; }
-}
-function saveJSON(key, val){
-  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+function ddmmyyyyToYmd(datum){
+  const [d,m,y] = datum.split('/');
+  return `${y}${m}${d}`;
 }
 
-let settings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(STORAGE_KEY_SETTINGS, {}));
-let state = loadJSON(STORAGE_KEY_STATE, null) || {
-  players: DEFAULT_PLAYERS.slice(),
-  date: new Date().toISOString().slice(0,10),
-  rounds: [],
-  totals: [0,0,0,0]
-};
-let history = loadJSON(STORAGE_KEY_HISTORY, []);
-if(!state.date) state.date = new Date().toISOString().slice(0,10);
-
-function persistState(){ saveJSON(STORAGE_KEY_STATE, state); }
-function persistHistory(){ saveJSON(STORAGE_KEY_HISTORY, history); }
-function persistSettings(){ saveJSON(STORAGE_KEY_SETTINGS, settings); }
-
-/* ============ SCORING LOGIC ============ */
-function getPath(obj, path){
-  return path.split('.').reduce((o,k)=>o[k], obj);
-}
-function setPath(obj, path, val){
-  const parts = path.split('.');
-  let o = obj;
-  for(let i=0;i<parts.length-1;i++) o = o[parts[i]];
-  o[parts[parts.length-1]] = val;
+function icsEscape(str){
+  return str.replace(/,/g,'\\,').replace(/;/g,'\\;');
 }
 
-// Returns per-declarer delta for linear contracts (vraagMeegaan/solo)
-function linearDelta(cfg, tricks){
-  let delta;
-  if(tricks >= cfg.target){
-    delta = cfg.base + (tricks - cfg.target) * cfg.over;
-  } else {
-    delta = -(cfg.failBase + (cfg.target - tricks) * cfg.failPer);
-  }
-  return delta;
+function buildIcs(events){
+  let lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Wiezenclub//Wiezenkalender//NL',
+    'CALSCALE:GREGORIAN'
+  ];
+  events.forEach(ev => {
+    const ymd = ddmmyyyyToYmd(ev.datum);
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + ymd + '-wiezen@wiezenkalender');
+    lines.push('DTSTART;TZID=Europe/Brussels:' + ymd + 'T140000');
+    lines.push('DTEND;TZID=Europe/Brussels:' + ymd + 'T160000');
+    lines.push('SUMMARY:' + icsEscape('Wiezen bij ' + ev.host));
+    lines.push('DESCRIPTION:' + icsEscape('Kaartnamiddag wiezen — aan de beurt: ' + ev.host + ' (Danny, Luc, Lode, Herwig)'));
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
 }
 
-function computeRound(round){
-  // round: {type, declarers:[idx,...], tricks, abondanceTricks, abondanceTroef, fixedResult}
-  const n = state.players.length;
-  let deltas = [0,0,0,0];
-
-  if(round.type === 'vraagMeegaan' || round.type === 'troel'){
-    const cfg = settings.vraagMeegaan;
-    let d = linearDelta(cfg, round.tricks);
-    if(round.type === 'troel') d *= settings.troelMultiplier;
-    if(round.tricks === 13) d *= 2; // grand-slam bonus
-    round.declarers.forEach(i => deltas[i] += d);
-    for(let i=0;i<n;i++){
-      if(!round.declarers.includes(i)) deltas[i] -= d;
-    }
-  }
-  else if(round.type === 'solo'){
-    const cfg = settings.solo;
-    let perOpp = linearDelta(cfg, round.tricks); // amount opponent loses (or gains if negative)
-    if(round.tricks === 13) perOpp *= 2;
-    const decl = round.declarers[0];
-    for(let i=0;i<n;i++){
-      if(i === decl) deltas[i] += perOpp * 3;
-      else deltas[i] -= perOpp;
-    }
-  }
-  else if(round.type === 'abondance'){
-    let base;
-    if(round.abondanceTricks === 9) base = round.abondanceTroef ? settings.abondanceTroef9 : settings.abondance9;
-    else if(round.abondanceTricks === 10) base = settings.abondance10;
-    else if(round.abondanceTricks === 11) base = settings.abondance11;
-    else base = settings.abondance12;
-    const decl = round.declarers[0];
-    const made = round.tricks >= round.abondanceTricks;
-    const sign = made ? 1 : -1;
-    for(let i=0;i<n;i++){
-      if(i === decl) deltas[i] += sign * base * 3;
-      else deltas[i] -= sign * base;
-    }
-  }
-  else if(round.type === 'miserie' || round.type === 'miserieTafel'){
-    const base = round.type === 'miserie' ? settings.miserie : settings.miserieTafel;
-    const decl = round.declarers[0];
-    const sign = round.fixedResult === 'gemaakt' ? 1 : -1;
-    for(let i=0;i<n;i++){
-      if(i === decl) deltas[i] += sign * base * 3;
-      else deltas[i] -= sign * base;
-    }
-  }
-  else if(round.type === 'soloslim'){
-    const base = settings.soloslim;
-    const decl = round.declarers[0];
-    const sign = round.fixedResult === 'gemaakt' ? 1 : -1;
-    for(let i=0;i<n;i++){
-      if(i === decl) deltas[i] += sign * base * 3;
-      else deltas[i] -= sign * base;
-    }
-  }
-  return deltas;
+function downloadIcs(filename, icsContent){
+  const blob = new Blob([icsContent], {type:'text/calendar;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function contractLabel(round){
-  const names = round.declarers.map(i => state.players[i] || ('Speler '+(i+1)));
-  switch(round.type){
-    case 'vraagMeegaan': return `Vraag & Meegaan (${names.join(' + ')}) — ${round.tricks} slagen`;
-    case 'troel': return `Troel (${names.join(' + ')}) — ${round.tricks} slagen`;
-    case 'solo': return `Alleen/Solo (${names[0]}) — ${round.tricks} slagen`;
-    case 'abondance': return `Abondance ${round.abondanceTricks}${round.abondanceTroef?' in troef':''} (${names[0]}) — ${round.tricks} slagen`;
-    case 'miserie': return `Miserie (${names[0]}) — ${round.fixedResult}`;
-    case 'miserieTafel': return `Miserie op tafel (${names[0]}) — ${round.fixedResult}`;
-    case 'soloslim': return `Soloslim (${names[0]}) — ${round.fixedResult}`;
-    default: return round.type;
-  }
-}
+const dagen = {"0":"maandag","1":"dinsdag","2":"woensdag","3":"donderdag","4":"vrijdag","5":"zaterdag","6":"zondag"};
 
-/* ============ UI: SPEL TAB ============ */
-const contractTypeEl = document.getElementById('contractType');
-const declPicker = document.getElementById('declPicker');
-const tricksRow = document.getElementById('tricksRow');
-const tricksInput = document.getElementById('tricksInput');
-const abondanceOptions = document.getElementById('abondanceOptions');
-const fixedResultRow = document.getElementById('fixedResultRow');
-const declLabel = document.getElementById('declLabel');
+const byYear = {};
+data.forEach(row => {
+  const jaar = row[2];
+  if(!byYear[jaar]) byYear[jaar] = [];
+  byYear[jaar].push(row);
+});
 
-let selectedDeclarers = [];
+const container = document.getElementById('calendar');
+Object.keys(byYear).forEach(jaar => {
+  const block = document.createElement('div');
+  block.className = 'year-block';
 
-function contractNeedsTwoPlayers(type){ return type === 'vraagMeegaan' || type === 'troel'; }
-function contractIsFixed(type){ return ['abondance','miserie','miserieTafel','soloslim'].includes(type); }
+  const title = document.createElement('div');
+  title.className = 'year-title';
+  title.textContent = jaar;
+  block.appendChild(title);
 
-function renderPlayerInputs(){
-  const dateInput = document.getElementById('gameDate');
-  if(dateInput.value !== state.date) dateInput.value = state.date;
-  const container = document.getElementById('playerInputs');
-  container.innerHTML = '';
-  state.players.forEach((name, i) => {
-    const inp = document.createElement('input');
-    inp.type = 'text';
-    inp.value = name;
-    inp.placeholder = 'Speler ' + (i+1);
-    inp.addEventListener('change', () => {
-      state.players[i] = inp.value.trim() || ('Speler ' + (i+1));
-      persistState();
-      renderAll();
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr><th>Datum</th><th>Maand</th><th>Aan de beurt</th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+
+  byYear[jaar].forEach(row => {
+    const [datum, maand, jaartal, host] = row;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="datum"><a href="#" class="add-single"><span class="cal-icon">📅</span>${datum}</a></td>
+      <td>${maand.charAt(0).toUpperCase()+maand.slice(1)}</td>
+      <td><span class="host ${host}">${host}</span></td>
+    `;
+    tr.querySelector('.add-single').addEventListener('click', (e) => {
+      e.preventDefault();
+      const ics = buildIcs([{datum, host}]);
+      downloadIcs('wiezen-' + datum.replace(/\//g,'-') + '.ics', ics);
     });
-    container.appendChild(inp);
+    tbody.appendChild(tr);
   });
-}
 
-function renderDeclPicker(){
-  declPicker.innerHTML = '';
-  const type = contractTypeEl.value;
-  const needTwo = contractNeedsTwoPlayers(type);
-  declLabel.textContent = needTwo ? 'Wie speelt dit contract samen? (kies 2)' : 'Wie speelt dit contract?';
-  state.players.forEach((name, i) => {
-    const chip = document.createElement('div');
-    chip.className = 'decl-chip' + (selectedDeclarers.includes(i) ? ' selected' : '');
-    chip.textContent = name;
-    chip.addEventListener('click', () => {
-      if(selectedDeclarers.includes(i)){
-        selectedDeclarers = selectedDeclarers.filter(x => x !== i);
-      } else {
-        if(needTwo){
-          if(selectedDeclarers.length >= 2) selectedDeclarers.shift();
-          selectedDeclarers.push(i);
-        } else {
-          selectedDeclarers = [i];
-        }
-      }
-      renderDeclPicker();
-    });
-    declPicker.appendChild(chip);
-  });
-}
-
-function updateFormVisibility(){
-  const type = contractTypeEl.value;
-  abondanceOptions.classList.toggle('hidden', type !== 'abondance');
-  const fixed = contractIsFixed(type);
-  fixedResultRow.classList.toggle('hidden', !fixed);
-  tricksRow.classList.toggle('hidden', fixed);
-  selectedDeclarers = [];
-  renderDeclPicker();
-}
-
-contractTypeEl.addEventListener('change', updateFormVisibility);
-
-document.getElementById('btnVoegToe').addEventListener('click', () => {
-  const type = contractTypeEl.value;
-  const needTwo = contractNeedsTwoPlayers(type);
-  if(needTwo && selectedDeclarers.length !== 2){
-    showToast('Kies precies 2 spelers voor dit contract.');
-    return;
-  }
-  if(!needTwo && selectedDeclarers.length !== 1){
-    showToast('Kies 1 speler voor dit contract.');
-    return;
-  }
-  const round = { type, declarers: selectedDeclarers.slice() };
-  if(type === 'abondance'){
-    round.abondanceTricks = parseInt(document.getElementById('abondanceTricks').value, 10);
-    round.abondanceTroef = document.getElementById('abondanceTroef').checked;
-    round.tricks = round.abondanceTricks; // for abondance we just record intended vs made below
-    // ask made tricks via a prompt-free approach: reuse tricksInput hidden -> use fixedResult style instead
-  }
-  if(contractIsFixed(type)){
-    round.fixedResult = document.getElementById('fixedResult').value;
-    if(type === 'abondance'){
-      round.tricks = round.fixedResult === 'gemaakt' ? round.abondanceTricks : round.abondanceTricks - 1;
-    }
-  } else {
-    round.tricks = parseInt(tricksInput.value, 10) || 0;
-  }
-
-  const deltas = computeRound(round);
-  round.deltas = deltas;
-  state.rounds.push(round);
-  state.totals = state.totals.map((t,i) => t + deltas[i]);
-  persistState();
-  renderAll();
+  table.appendChild(tbody);
+  block.appendChild(table);
+  container.appendChild(block);
 });
 
-document.getElementById('btnUndo').addEventListener('click', () => {
-  if(state.rounds.length === 0) return;
-  const last = state.rounds.pop();
-  state.totals = state.totals.map((t,i) => t - last.deltas[i]);
-  persistState();
-  renderAll();
+document.getElementById('all-btn').addEventListener('click', (e) => {
+  e.preventDefault();
+  const events = data.map(row => ({datum: row[0], host: row[3]}));
+  const ics = buildIcs(events);
+  downloadIcs('wiezenkalender-2026-2028.ics', ics);
 });
-
-document.getElementById('btnEindSpel').addEventListener('click', () => {
-  if(state.rounds.length === 0){
-    showToast('Er zijn nog geen rondes gespeeld in dit spel.');
-    return;
-  }
-  showConfirm('Dit spel afsluiten en de eindstand opslaan in het klassement?', () => {
-    const ranking = state.players.map((name,i) => ({name, score: state.totals[i]}))
-      .sort((a,b) => b.score - a.score);
-    history.unshift({
-      date: state.date,
-      players: state.players.slice(),
-      ranking,
-      rounds: state.rounds.length
-    });
-    persistHistory();
-    state.rounds = [];
-    state.totals = state.players.map(()=>0);
-    state.date = new Date().toISOString().slice(0,10);
-    persistState();
-    renderAll();
-    setActiveTab('klassement');
-    showToast('Spel opgeslagen in het klassement.');
-  });
-});
-
-function renderStandings(){
-  const container = document.getElementById('standings');
-  container.innerHTML = '';
-  const rows = state.players.map((name,i) => ({name, score: state.totals[i]}))
-    .sort((a,b) => b.score - a.score);
-  const maxScore = rows.length ? rows[0].score : 0;
-  rows.forEach((r, idx) => {
-    const div = document.createElement('div');
-    div.className = 'standing-row' + (r.score === maxScore && state.rounds.length ? ' lead' : '');
-    div.innerHTML = `<span><span class="rank">#${idx+1}</span><span class="name">${r.name}</span></span><span class="pts">${r.score > 0 ? '+' : ''}${r.score}</span>`;
-    container.appendChild(div);
-  });
-}
-
-function renderRoundsList(){
-  const container = document.getElementById('roundsList');
-  if(state.rounds.length === 0){
-    container.innerHTML = '<div class="empty-msg">Nog geen rondes gespeeld.</div>';
-    return;
-  }
-  container.innerHTML = '';
-  state.rounds.slice().reverse().forEach((round, revIdx) => {
-    const idx = state.rounds.length - 1 - revIdx;
-    const div = document.createElement('div');
-    div.className = 'round-item';
-    const deltaStr = round.declarers.map(i => `${state.players[i]}: ${round.deltas[i]>0?'+':''}${round.deltas[i]}`).join(', ');
-    div.innerHTML = `<span class="desc">${contractLabel(round)}</span><span class="deltas">${deltaStr}</span>`;
-    container.appendChild(div);
-  });
-}
-
-function renderStickyScores(){
-  const container = document.getElementById('stickyScoresRow');
-  const rows = state.players.map((name,i) => ({name, score: state.totals[i]}))
-    .sort((a,b) => b.score - a.score);
-  const maxScore = rows.length ? rows[0].score : 0;
-  container.innerHTML = '';
-  rows.forEach(r => {
-    const chip = document.createElement('div');
-    chip.className = 'chip' + (r.score === maxScore && state.rounds.length ? ' lead' : '');
-    chip.innerHTML = `${r.name} <span class="pts">${r.score > 0 ? '+' : ''}${r.score}</span>`;
-    container.appendChild(chip);
-  });
-}
-
-function renderAll(){
-  renderPlayerInputs();
-  renderDeclPicker();
-  renderStandings();
-  renderStickyScores();
-  renderRoundsList();
-  renderHistory();
-  renderOverallStandings();
-}
-
-/* ============ TABS ============ */
-function setActiveTab(tab){
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['spel','klassement','instellingen'].forEach(t => {
-    document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab);
-  });
-}
-document.querySelectorAll('.tab-btn').forEach(b => {
-  b.addEventListener('click', () => setActiveTab(b.dataset.tab));
-});
-
-/* ============ KLASSEMENT TAB ============ */
-function renderHistory(){
-  const container = document.getElementById('gamesHistory');
-  if(history.length === 0){
-    container.innerHTML = '<div class="empty-msg">Nog geen partijen afgesloten.</div>';
-    return;
-  }
-  const sorted = history.slice().sort((a,b) => new Date(b.date) - new Date(a.date));
-  container.innerHTML = '';
-  sorted.forEach(game => {
-    const div = document.createElement('div');
-    div.className = 'history-game';
-    const dateStr = new Date(game.date).toLocaleDateString('nl-BE', {day:'numeric', month:'long', year:'numeric'});
-    let rowsHtml = game.ranking.map((r, i) =>
-      `<div class="hrow ${i===0?'first':''}"><span>#${i+1} ${r.name}</span><span>${r.score>0?'+':''}${r.score}</span></div>`
-    ).join('');
-    div.innerHTML = `<div class="hdate">${dateStr} · ${game.rounds} rondes</div>${rowsHtml}`;
-    container.appendChild(div);
-  });
-}
-
-function renderOverallStandings(){
-  const container = document.getElementById('overallStandings');
-  if(history.length === 0){
-    container.innerHTML = '<div class="empty-msg">Speel en sluit een spel af om het klassement te zien.</div>';
-    return;
-  }
-  const totals = {};
-  const wins = {};
-  history.forEach(game => {
-    game.ranking.forEach((r, i) => {
-      totals[r.name] = (totals[r.name] || 0) + r.score;
-      if(i === 0) wins[r.name] = (wins[r.name] || 0) + 1;
-    });
-  });
-  const rows = Object.keys(totals).map(name => ({name, score: totals[name], wins: wins[name]||0}))
-    .sort((a,b) => b.score - a.score);
-  container.innerHTML = '';
-  rows.forEach((r, idx) => {
-    const div = document.createElement('div');
-    div.className = 'standing-row' + (idx===0 ? ' lead' : '');
-    div.innerHTML = `<span><span class="rank">#${idx+1}</span><span class="name">${r.name}</span></span><span class="pts">${r.score>0?'+':''}${r.score} <span style="font-size:11px;color:#a08a6a;">(${r.wins}x 1e)</span></span>`;
-    container.appendChild(div);
-  });
-}
-
-document.getElementById('btnResetHistory').addEventListener('click', () => {
-  showConfirm('Weet je zeker dat je het volledige klassement wil wissen? Dit kan niet ongedaan gemaakt worden.', () => {
-    history = [];
-    persistHistory();
-    renderAll();
-    showToast('Klassement gewist.');
-  });
-});
-
-/* ============ INSTELLINGEN TAB ============ */
-function renderSettings(){
-  const grid = document.getElementById('settingsGrid');
-  grid.innerHTML = '';
-  SETTINGS_LABELS.forEach(([path, label]) => {
-    const lab = document.createElement('div');
-    lab.textContent = label;
-    const inp = document.createElement('input');
-    inp.type = 'number';
-    inp.value = getPath(settings, path);
-    inp.dataset.path = path;
-    grid.appendChild(lab);
-    grid.appendChild(inp);
-  });
-}
-document.getElementById('btnSaveSettings').addEventListener('click', () => {
-  document.querySelectorAll('#settingsGrid input').forEach(inp => {
-    setPath(settings, inp.dataset.path, parseFloat(inp.value) || 0);
-  });
-  persistSettings();
-  showToast('Puntentabel opgeslagen.');
-});
-document.getElementById('btnResetSettings').addEventListener('click', () => {
-  showConfirm('Standaardwaarden herstellen?', () => {
-    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-    persistSettings();
-    renderSettings();
-    showToast('Standaardwaarden hersteld.');
-  });
-});
-
-/* ============ INIT ============ */
-document.getElementById('gameDate').addEventListener('change', (e) => {
-  state.date = e.target.value;
-  persistState();
-});
-updateFormVisibility();
-renderSettings();
-renderAll();
 </script>
 </body>
 </html>
