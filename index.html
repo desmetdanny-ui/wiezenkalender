@@ -92,6 +92,7 @@
   tr:last-child td{border-bottom:none;}
   tr:nth-child(even) td{background:#fbf5e9;}
   .datum{font-weight:bold;color:var(--wine-dark);white-space:nowrap;}
+  .datum.gewijzigd{color:var(--gold);}
   .host{
     display:inline-block;
     padding:3px 12px;
@@ -131,6 +132,16 @@
   }
   .datum a:hover{color:var(--wine);}
   .cal-icon{font-size:12px;margin-right:4px;}
+  .edit-icon{
+    margin-left:8px;
+    cursor:pointer;
+    color:var(--gold);
+    font-size:13px;
+    border:none;
+    background:none;
+    font-family:inherit;
+  }
+  .edit-icon:hover{color:var(--wine);}
   .all-btn{
     display:block;
     width:fit-content;
@@ -157,6 +168,12 @@
     border:1px solid var(--gold);
   }
   .scorebord-btn:hover{background:#f7ece7;}
+  .sync-note{
+    text-align:center;
+    font-size:12px;
+    color:#8a7c6c;
+    margin-bottom:18px;
+  }
 </style>
 </head>
 <body>
@@ -168,10 +185,12 @@
   </header>
 
   <div class="info-bar">
-    <span>📅 Elke laatste dinsdag van de maand</span>
+    <span>📅 Meestal de laatste dinsdag van de maand</span>
     <span>🕑 14u00 – 16u00</span>
     <span>🔁 Start: 28/07/2026</span>
   </div>
+
+  <p class="sync-note">Datums met een potloodje ✎ zijn aan te passen — wijzigingen zijn meteen zichtbaar voor iedereen.</p>
 
   <a id="all-btn" class="all-btn" href="#">📅 Volledige reeks toevoegen aan agenda</a>
 
@@ -191,18 +210,32 @@
     <span><i class="dot" style="background:#3b5b7a"></i>Herwig</span>
   </div>
 
-  <footer>
-    Geen van de data valt op een Belgische feestdag — dus geen alternatieve dinsdagen nodig.<br>
+  <footer id="footerNote">
     Overzicht loopt van juli 2026 tot en met december 2028.
   </footer>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC399MvSiF3PWF_ZTdFr0UqaoC6Fo7WsrY",
+  authDomain: "wiezen-club.firebaseapp.com",
+  projectId: "wiezen-club",
+  storageBucket: "wiezen-club.firebasestorage.app",
+  messagingSenderId: "184449254432",
+  appId: "1:184449254432:web:e4f4f93acae57a9a736845"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const kalenderRef = doc(db, 'wiezenkalender', 'schema');
+
 /* Vul hier de gepubliceerde link van jullie scorebord-pagina in: */
 const SCOREBORD_URL = 'https://desmetdanny-ui.github.io/wiezenscorebord/';
 document.getElementById('scorebord-link').href = SCOREBORD_URL;
 
-const data = [
+const DEFAULT_DATA = [
  ["28/07/2026","juli","2026","Danny"],
  ["25/08/2026","augustus","2026","Luc"],
  ["29/09/2026","september","2026","Lode"],
@@ -233,17 +266,22 @@ const data = [
  ["31/10/2028","oktober","2028","Herwig"],
  ["28/11/2028","november","2028","Danny"],
  ["26/12/2028","december","2028","Luc"],
-];
+].map(r => ({id:r[0].replace(/\//g,'')+'-'+r[3], datum:r[0], maand:r[1], jaartal:r[2], host:r[3], gewijzigd:false}));
+
+let rows = DEFAULT_DATA;
 
 function ddmmyyyyToYmd(datum){
   const [d,m,y] = datum.split('/');
   return `${y}${m}${d}`;
 }
-
+function maandNaam(datum){
+  const maanden = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  const [d,m] = datum.split('/');
+  return maanden[parseInt(m,10)-1];
+}
 function icsEscape(str){
   return str.replace(/,/g,'\\,').replace(/;/g,'\\;');
 }
-
 function buildIcs(events){
   let lines = [
     'BEGIN:VCALENDAR',
@@ -264,7 +302,6 @@ function buildIcs(events){
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');
 }
-
 function downloadIcs(filename, icsContent){
   const blob = new Blob([icsContent], {type:'text/calendar;charset=utf-8'});
   const url = URL.createObjectURL(blob);
@@ -277,56 +314,97 @@ function downloadIcs(filename, icsContent){
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-const dagen = {"0":"maandag","1":"dinsdag","2":"woensdag","3":"donderdag","4":"vrijdag","5":"zaterdag","6":"zondag"};
+function opslaan(nieuweRows){
+  rows = nieuweRows;
+  setDoc(kalenderRef, {rows}).catch(e => console.error('opslaan mislukt', e));
+}
 
-const byYear = {};
-data.forEach(row => {
-  const jaar = row[2];
-  if(!byYear[jaar]) byYear[jaar] = [];
-  byYear[jaar].push(row);
-});
+window.wijzigDatum = function(id){
+  const rij = rows.find(r => r.id === id);
+  if(!rij) return;
+  const nieuweDatum = prompt('Nieuwe datum voor de afspraak van ' + rij.host + ' (dd/mm/jjjj):', rij.datum);
+  if(nieuweDatum === null || !nieuweDatum.trim()) return;
+  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(nieuweDatum.trim())){
+    alert('Gebruik het formaat dd/mm/jjjj, bv. 01/09/2026');
+    return;
+  }
+  const nieuweHostRaw = prompt('Wie is er aan de beurt? (Danny, Luc, Lode of Herwig)', rij.host);
+  if(nieuweHostRaw === null) return;
+  const geldigeNamen = ['Danny','Luc','Lode','Herwig'];
+  const nieuweHost = geldigeNamen.find(n => n.toLowerCase() === nieuweHostRaw.trim().toLowerCase()) || rij.host;
+  const datumTrim = nieuweDatum.trim();
+  const nieuweRows = rows.map(r => r.id === id
+    ? {...r, datum: datumTrim, maand: maandNaam(datumTrim), jaartal: datumTrim.split('/')[2], host: nieuweHost, gewijzigd: true}
+    : r);
+  opslaan(nieuweRows);
+};
 
-const container = document.getElementById('calendar');
-Object.keys(byYear).forEach(jaar => {
-  const block = document.createElement('div');
-  block.className = 'year-block';
+function render(){
+  const container = document.getElementById('calendar');
+  container.innerHTML = '';
 
-  const title = document.createElement('div');
-  title.className = 'year-title';
-  title.textContent = jaar;
-  block.appendChild(title);
-
-  const table = document.createElement('table');
-  table.innerHTML = `<thead><tr><th>Datum</th><th>Maand</th><th>Aan de beurt</th></tr></thead>`;
-  const tbody = document.createElement('tbody');
-
-  byYear[jaar].forEach(row => {
-    const [datum, maand, jaartal, host] = row;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td class="datum"><a href="#" class="add-single"><span class="cal-icon">📅</span>${datum}</a></td>
-      <td>${maand.charAt(0).toUpperCase()+maand.slice(1)}</td>
-      <td><span class="host ${host}">${host}</span></td>
-    `;
-    tr.querySelector('.add-single').addEventListener('click', (e) => {
-      e.preventDefault();
-      const ics = buildIcs([{datum, host}]);
-      downloadIcs('wiezen-' + datum.replace(/\//g,'-') + '.ics', ics);
-    });
-    tbody.appendChild(tr);
+  const byYear = {};
+  rows.forEach(r => {
+    if(!byYear[r.jaartal]) byYear[r.jaartal] = [];
+    byYear[r.jaartal].push(r);
   });
 
-  table.appendChild(tbody);
-  block.appendChild(table);
-  container.appendChild(block);
-});
+  Object.keys(byYear).sort().forEach(jaar => {
+    const block = document.createElement('div');
+    block.className = 'year-block';
+
+    const title = document.createElement('div');
+    title.className = 'year-title';
+    title.textContent = jaar;
+    block.appendChild(title);
+
+    const table = document.createElement('table');
+    table.innerHTML = `<thead><tr><th>Datum</th><th>Maand</th><th>Aan de beurt</th></tr></thead>`;
+    const tbody = document.createElement('tbody');
+
+    byYear[jaar]
+      .sort((a,b)=> ddmmyyyyToYmd(a.datum).localeCompare(ddmmyyyyToYmd(b.datum)))
+      .forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="datum ${r.gewijzigd ? 'gewijzigd':''}">
+            <a href="#" class="add-single"><span class="cal-icon">📅</span>${r.datum}</a>
+            <button class="edit-icon" title="Datum of speler wijzigen">✎</button>
+          </td>
+          <td>${r.maand.charAt(0).toUpperCase()+r.maand.slice(1)}</td>
+          <td><span class="host ${r.host}">${r.host}</span></td>
+        `;
+        tr.querySelector('.add-single').addEventListener('click', (e) => {
+          e.preventDefault();
+          const ics = buildIcs([{datum:r.datum, host:r.host}]);
+          downloadIcs('wiezen-' + r.datum.replace(/\//g,'-') + '.ics', ics);
+        });
+        tr.querySelector('.edit-icon').addEventListener('click', () => window.wijzigDatum(r.id));
+        tbody.appendChild(tr);
+      });
+
+    table.appendChild(tbody);
+    block.appendChild(table);
+    container.appendChild(block);
+  });
+}
 
 document.getElementById('all-btn').addEventListener('click', (e) => {
   e.preventDefault();
-  const events = data.map(row => ({datum: row[0], host: row[3]}));
+  const events = rows.map(r => ({datum: r.datum, host: r.host}));
   const ics = buildIcs(events);
   downloadIcs('wiezenkalender-2026-2028.ics', ics);
 });
+
+onSnapshot(kalenderRef, (snap) => {
+  if(snap.exists() && snap.data().rows){
+    rows = snap.data().rows;
+  } else if(!snap.exists()){
+    setDoc(kalenderRef, {rows: DEFAULT_DATA}).catch(e => console.error('seed mislukt', e));
+    rows = DEFAULT_DATA;
+  }
+  render();
+}, (err) => { console.error('sync error', err); render(); });
 </script>
 </body>
 </html>
