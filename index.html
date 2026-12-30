@@ -269,6 +269,7 @@ const DEFAULT_DATA = [
 ].map(r => ({id:r[0].replace(/\//g,'')+'-'+r[3], datum:r[0], maand:r[1], jaartal:r[2], host:r[3], gewijzigd:false}));
 
 let rows = DEFAULT_DATA;
+let geladen = false;
 
 function ddmmyyyyToYmd(datum){
   const [d,m,y] = datum.split('/');
@@ -316,10 +317,11 @@ function downloadIcs(filename, icsContent){
 
 function opslaan(nieuweRows){
   rows = nieuweRows;
-  setDoc(kalenderRef, {rows}).catch(e => console.error('opslaan mislukt', e));
+  setDoc(kalenderRef, {rows}).catch(e => { console.error('opslaan mislukt', e); alert('Opslaan is mislukt. Controleer je internetverbinding.'); });
 }
 
 window.wijzigDatum = function(id){
+  if(!geladen){ alert('Je gegevens zijn nog niet geladen. Controleer je internetverbinding en probeer opnieuw.'); return; }
   const rij = rows.find(r => r.id === id);
   if(!rij) return;
   const nieuweDatum = prompt('Nieuwe datum voor de afspraak van ' + rij.host + ' (dd/mm/jjjj):', rij.datum);
@@ -399,8 +401,11 @@ document.getElementById('all-btn').addEventListener('click', (e) => {
 onSnapshot(kalenderRef, (snap) => {
   if(snap.exists() && snap.data().rows){
     rows = snap.data().rows;
+    geladen = true;
   } else if(!snap.exists()){
-    setDoc(kalenderRef, {rows: DEFAULT_DATA}).catch(e => console.error('seed mislukt', e));
+    // Nooit iets wegschrijven: bij een slechte verbinding bestaan de gegevens wel, maar zijn ze nog niet geladen.
+    if(snap.metadata.fromCache) return;
+    geladen = true;
     rows = DEFAULT_DATA;
   }
   render();
